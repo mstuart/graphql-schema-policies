@@ -202,6 +202,21 @@ describe("deprecatedFieldsHaveReason", () => {
     const violations = rule.check(schema);
     assert.equal(violations.length, 0);
   });
+
+  it("reports an explicit null deprecation reason", () => {
+    const schema = buildSchema(`
+      type Query {
+        regular: String
+        legacy: String @deprecated(reason: null)
+      }
+    `);
+
+    const violations = deprecatedFieldsHaveReason().check(schema);
+    assert.deepEqual(
+      violations.map(({ fieldName }) => fieldName),
+      ["legacy"]
+    );
+  });
 });
 
 describe("noNullableIdFields", () => {

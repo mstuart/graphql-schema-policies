@@ -1,4 +1,9 @@
-import { type GraphQLSchema, isInterfaceType, isObjectType } from "graphql";
+import {
+  type GraphQLSchema,
+  isInterfaceType,
+  isObjectType,
+  Kind,
+} from "graphql";
 import type { PolicyRule, Violation } from "../types.js";
 
 export function deprecatedFieldsHaveReason(opts?: {
@@ -46,9 +51,8 @@ export function deprecatedFieldsHaveReason(opts?: {
                 (a) => a.name.value === "reason"
               );
               if (
-                !reasonArg ||
-                ("value" in reasonArg.value &&
-                  !(reasonArg.value as { value: string }).value.trim())
+                reasonArg?.value.kind !== Kind.STRING ||
+                !reasonArg.value.value.trim()
               ) {
                 // Avoid duplicate if already caught above
                 const alreadyReported = violations.some(

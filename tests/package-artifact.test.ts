@@ -28,6 +28,27 @@ it("rejects valid SDL that lacks a query root in the CLI", async (t) => {
   );
 });
 
+it("flushes large policy reports on piped stdout", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "graphql-policies-cli-"));
+  t.after(() => rm(dir, { force: true, recursive: true }));
+  const schemaPath = join(dir, "schema.graphql");
+  const fieldCount = 4000;
+  const fields = Array.from(
+    { length: fieldCount },
+    (_, index) => `field${index}: [String]`
+  );
+  await writeFile(schemaPath, `type Query { ${fields.join("\n")} }`);
+
+  const { stdout } = await execFileAsync(
+    process.execPath,
+    [join(packageRoot, "dist", "cli.js"), schemaPath],
+    { maxBuffer: 2 * 1024 * 1024 }
+  );
+
+  assert.ok(stdout.includes(`Query.field${fieldCount - 1} returns a list`));
+  assert.ok(stdout.endsWith(`0 error(s), ${fieldCount} warning(s)\n`));
+});
+
 describe("package artifact", () => {
   let temporaryDirectory: string | undefined;
 
