@@ -61,4 +61,4 @@ for (const v of result.violations) {
 }
 
 console.log(`\n${result.errorCount} error(s), ${result.warnCount} warning(s)`);
-process.exit(result.passed ? 0 : 1);
+process.exitCode = result.passed ? 0 : 1;
