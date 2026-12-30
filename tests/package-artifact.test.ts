@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
@@ -8,6 +8,25 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 const packageRoot = process.cwd();
+
+it("rejects valid SDL that lacks a query root in the CLI", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "graphql-policies-cli-"));
+  t.after(() => rm(dir, { force: true, recursive: true }));
+  const schemaPath = join(dir, "schema.graphql");
+  await writeFile(schemaPath, "type User { name: String }");
+
+  await assert.rejects(
+    execFileAsync(process.execPath, [
+      join(packageRoot, "dist", "cli.js"),
+      schemaPath,
+    ]),
+    {
+      code: 1,
+      stderr:
+        "Error: Invalid GraphQL schema — Query root type must be provided.\n",
+    }
+  );
+});
 
 describe("package artifact", () => {
   let temporaryDirectory: string | undefined;

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { readFileSync } from "node:fs";
-import { buildSchema, type GraphQLSchema } from "graphql";
+import { assertValidSchema, buildSchema, type GraphQLSchema } from "graphql";
 import { createPolicyEngine } from "./engine.js";
 import {
   deprecatedFieldsHaveReason,
@@ -29,6 +29,7 @@ try {
 let schema: GraphQLSchema;
 try {
   schema = buildSchema(sdl);
+  assertValidSchema(schema);
 } catch (err) {
   console.error(`Error: Invalid GraphQL schema — ${(err as Error).message}`);
   process.exit(1);
